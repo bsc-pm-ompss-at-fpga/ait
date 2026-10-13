@@ -351,7 +351,7 @@ namespace eval AXI {
 
         ## Get AXI interface by id or the least occupied
         if {${dst} ne ""} {
-            set dstIntfIdx [lsearch -exact ${AIT::design::memIntfsList} [lsearch -regexp -inline -index 3 [lsearch -all -inline -index 1 ${AIT::design::memIntfsList} ${role}] ${dst}]]
+            set dstIntfIdx [lsearch -exact ${AIT::design::memIntfsList} [lsearch -exact -inline -index 3 [lsearch -all -inline -index 1 ${AIT::design::memIntfsList} ${role}] ${dst}]]
             if {${dstIntfIdx} == -1} {
                 AIT::utils::error_msg "Cannot connect ${srcIntfPin} to ${role} interface ${dst}. It does not exist"
             }
