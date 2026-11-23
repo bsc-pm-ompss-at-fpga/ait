@@ -176,13 +176,13 @@ namespace eval ethSubsys {
             CONFIG.USER_INTERFACE {AXIS}
         ] ${eth100gbIP}
 
-        # Create instance: eth_100G_controller_0, and set properties
-        set eth_100G_controller_0 [ create_bd_cell -type ip -vlnv bsc:ompif:eth_100G_controller_wrapper eth_100G_controller_0 ]
+        # Create instance: eth_100G_ctrl, and set properties
+        variable eth100GbCtrlIP [create_bd_cell -type ip -vlnv bsc:ompif:eth_100G_ctrl eth_100G_ctrl]
         set_property -dict [list \
             CONFIG.FRAMEQ_DATA_LEN {512} \
             CONFIG.FRAMEQ_META_LEN {32} \
             CONFIG.MAX_CLUSTER_SIZE {96}
-        ] ${eth_100G_controller_0}
+        ] ${eth100GbCtrlIP}
 
         # Create instance: eth_100G_rx_wrapper_0, and set properties
         set eth_100G_rx_wrapper_0 [ create_bd_cell -type ip -vlnv bsc:ompif:eth_100G_rx_wrapper eth_100G_rx_wrapper_0 ]
@@ -219,17 +219,17 @@ namespace eval ethSubsys {
         connect_bd_intf_net ${S_AXIS} [get_bd_intf_pins ${eth_encoder_rs}/S_AXIS]
         connect_bd_intf_net [get_bd_intf_pins ${axi_clock_converter_0}/M_AXI] [get_bd_intf_pins ${axi_crossbar_1}/S00_AXI]
         connect_bd_intf_net ${S_AXI} [get_bd_intf_pins ${axi_clock_converter_0}/S_AXI]
-        connect_bd_intf_net [get_bd_intf_pins ${axi_crossbar_1}/M00_AXI] [get_bd_intf_pins ${eth_100G_controller_0}/s_axi]
+        connect_bd_intf_net [get_bd_intf_pins ${axi_crossbar_1}/M00_AXI] [get_bd_intf_pins ${eth100GbCtrlIP}/s_axi]
         connect_bd_intf_net [get_bd_intf_pins ${axi_crossbar_1}/M01_AXI] [get_bd_intf_pins ${eth_100G_rx_wrapper_0}/s_axi]
         connect_bd_intf_net [get_bd_intf_pins ${axis_clock_converter_0}/M_AXIS] [get_bd_intf_pins ${eth_decoder_rs}/S_AXIS]
-        connect_bd_intf_net [get_bd_intf_pins ${axis_clock_converter_1}/M_AXIS] [get_bd_intf_pins ${eth_100G_controller_0}/si]
+        connect_bd_intf_net [get_bd_intf_pins ${axis_clock_converter_1}/M_AXIS] [get_bd_intf_pins ${eth100GbCtrlIP}/si]
         connect_bd_intf_net [get_bd_intf_pins ${axis_rx_regslice}/M_AXIS] [get_bd_intf_pins ${eth_100G_rx_wrapper_0}/rx]
         connect_bd_intf_net ${msg_rx} [get_bd_intf_pins ${eth_decoder_rs}/M_AXIS]
         connect_bd_intf_net [get_bd_intf_pins ${axis_clock_converter_1}/S_AXIS] [get_bd_intf_pins ${eth_encoder_rs}/M_AXIS]
         connect_bd_intf_net [get_bd_intf_pins ${eth100gbIP}/axis_tx] [get_bd_intf_pins ${axis_tx_regslice}/M_AXIS]
         connect_bd_intf_net [get_bd_intf_pins ${eth100gbIP}/axis_rx] [get_bd_intf_pins ${axis_rx_regslice}/S_AXIS]
         connect_bd_intf_net ${QSFP_X4} [get_bd_intf_pins ${eth100gbIP}/gt_serial_port]
-        connect_bd_intf_net [get_bd_intf_pins ${eth_100G_controller_0}/eth_tx] [get_bd_intf_pins ${axis_tx_regslice}/S_AXIS]
+        connect_bd_intf_net [get_bd_intf_pins ${eth100GbCtrlIP}/eth_tx] [get_bd_intf_pins ${axis_tx_regslice}/S_AXIS]
         connect_bd_intf_net [get_bd_intf_pins ${axis_clock_converter_0}/S_AXIS] [get_bd_intf_pins ${eth_100G_rx_wrapper_0}/so]
         connect_bd_intf_net ${QSFP_CLK} [get_bd_intf_pins ${eth100gbIP}/gt_ref_clk]
 
@@ -237,43 +237,43 @@ namespace eval ethSubsys {
         connect_bd_net ${clk_100} [get_bd_pins ${axi_clock_converter_0}/s_axi_aclk]
         connect_bd_net ${clk_100_rstn} [get_bd_pins ${axi_clock_converter_0}/s_axi_aresetn]
         connect_bd_net [get_bd_pins ${const_gndx56}/dout] [get_bd_pins ${eth100gbIP}/tx_preamblein]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/gt_powergoodout] [get_bd_pins ${eth_100G_controller_0}/gt_powergoodout]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/gt_txusrclk2] [get_bd_pins ${axis_tx_regslice}/aclk] [get_bd_pins ${axi_clock_converter_0}/m_axi_aclk] [get_bd_pins ${axi_crossbar_1}/aclk] [get_bd_pins ${axis_clock_converter_0}/s_axis_aclk] [get_bd_pins ${axis_clock_converter_1}/m_axis_aclk] [get_bd_pins ${eth100gbIP}/rx_clk] [get_bd_pins eth_reset_logic/gt_txusrclk2] [get_bd_pins ${eth_100G_rx_wrapper_0}/clk] [get_bd_pins ${eth_100G_controller_0}/clk] [get_bd_pins ${axis_rx_regslice}/aclk]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_aligned] [get_bd_pins ${eth_100G_controller_0}/stat_rx_aligned]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_aligned_err] [get_bd_pins ${eth_100G_controller_0}/stat_rx_aligned_err]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bad_code] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bad_code]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_0] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_0]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_1] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_1]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_2] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_2]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_3] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_3]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_4] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_4]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_5] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_5]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_6] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_6]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_7] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_7]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_8] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_8]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_9] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_9]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_10] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_10]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_11] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_11]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_12] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_12]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_13] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_13]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_14] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_14]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_15] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_15]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_16] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_16]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_17] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_17]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_18] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_18]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_19] [get_bd_pins ${eth_100G_controller_0}/stat_rx_bip_err_19]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_hi_ber] [get_bd_pins ${eth_100G_controller_0}/stat_rx_hi_ber]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_internal_local_fault] [get_bd_pins ${eth_100G_controller_0}/stat_rx_internal_local_fault]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_misaligned] [get_bd_pins ${eth_100G_controller_0}/stat_rx_misaligned]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_synced_err] [get_bd_pins ${eth_100G_controller_0}/stat_rx_synced_err]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/usr_rx_reset] [get_bd_pins ${eth_100G_controller_0}/usr_rx_reset]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/usr_tx_reset] [get_bd_pins ${eth_100G_controller_0}/usr_tx_reset]
-        connect_bd_net [get_bd_pins ${eth_100G_controller_0}/ctl_rx_enable] [get_bd_pins ${eth100gbIP}/ctl_rx_enable]
-        connect_bd_net [get_bd_pins ${eth_100G_controller_0}/ctl_tx_enable] [get_bd_pins ${eth100gbIP}/ctl_tx_enable]
-        connect_bd_net [get_bd_pins ${eth_100G_controller_0}/ctl_tx_send_rfi] [get_bd_pins ${eth100gbIP}/ctl_tx_send_rfi]
-        connect_bd_net [get_bd_pins ${eth_100G_controller_0}/mac_addr] [get_bd_pins ${eth_100G_rx_wrapper_0}/mac_addr]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/gt_powergoodout] [get_bd_pins ${eth100GbCtrlIP}/gt_powergoodout]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/gt_txusrclk2] [get_bd_pins ${axis_tx_regslice}/aclk] [get_bd_pins ${axi_clock_converter_0}/m_axi_aclk] [get_bd_pins ${axi_crossbar_1}/aclk] [get_bd_pins ${axis_clock_converter_0}/s_axis_aclk] [get_bd_pins ${axis_clock_converter_1}/m_axis_aclk] [get_bd_pins ${eth100gbIP}/rx_clk] [get_bd_pins eth_reset_logic/gt_txusrclk2] [get_bd_pins ${eth_100G_rx_wrapper_0}/clk] [get_bd_pins ${eth100GbCtrlIP}/clk] [get_bd_pins ${axis_rx_regslice}/aclk]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_aligned] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_aligned]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_aligned_err] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_aligned_err]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bad_code] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bad_code]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_0] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_0]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_1] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_1]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_2] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_2]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_3] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_3]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_4] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_4]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_5] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_5]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_6] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_6]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_7] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_7]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_8] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_8]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_9] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_9]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_10] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_10]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_11] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_11]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_12] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_12]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_13] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_13]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_14] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_14]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_15] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_15]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_16] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_16]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_17] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_17]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_18] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_18]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bip_err_19] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bip_err_19]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_hi_ber] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_hi_ber]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_internal_local_fault] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_internal_local_fault]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_misaligned] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_misaligned]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_synced_err] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_synced_err]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/usr_rx_reset] [get_bd_pins ${eth100GbCtrlIP}/usr_rx_reset]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/usr_tx_reset] [get_bd_pins ${eth100GbCtrlIP}/usr_tx_reset]
+        connect_bd_net [get_bd_pins ${eth100GbCtrlIP}/ctl_rx_enable] [get_bd_pins ${eth100gbIP}/ctl_rx_enable]
+        connect_bd_net [get_bd_pins ${eth100GbCtrlIP}/ctl_tx_enable] [get_bd_pins ${eth100gbIP}/ctl_tx_enable]
+        connect_bd_net [get_bd_pins ${eth100GbCtrlIP}/ctl_tx_send_rfi] [get_bd_pins ${eth100gbIP}/ctl_tx_send_rfi]
+        connect_bd_net [get_bd_pins ${eth100GbCtrlIP}/mac_addr] [get_bd_pins ${eth_100G_rx_wrapper_0}/mac_addr]
         connect_bd_net ${eth_cntrl_rst} [get_bd_pins eth_reset_logic/eth_cntrl_rst]
-        connect_bd_net [get_bd_pins eth_reset_logic/eth_subsys_rstn] [get_bd_pins ${eth_100G_controller_0}/rstn] [get_bd_pins ${axi_clock_converter_0}/m_axi_aresetn] [get_bd_pins ${axi_crossbar_1}/aresetn] [get_bd_pins ${axis_clock_converter_1}/m_axis_aresetn] [get_bd_pins ${axis_tx_regslice}/aresetn] [get_bd_pins ${axis_rx_regslice}/aresetn] [get_bd_pins ${eth_100G_rx_wrapper_0}/rstn] [get_bd_pins ${axis_clock_converter_0}/s_axis_aresetn]
+        connect_bd_net [get_bd_pins eth_reset_logic/eth_subsys_rstn] [get_bd_pins ${eth100GbCtrlIP}/rstn] [get_bd_pins ${axi_clock_converter_0}/m_axi_aresetn] [get_bd_pins ${axi_crossbar_1}/aresetn] [get_bd_pins ${axis_clock_converter_1}/m_axis_aresetn] [get_bd_pins ${axis_tx_regslice}/aresetn] [get_bd_pins ${axis_rx_regslice}/aresetn] [get_bd_pins ${eth_100G_rx_wrapper_0}/rstn] [get_bd_pins ${axis_clock_converter_0}/s_axis_aresetn]
         connect_bd_net ${init_clk} [get_bd_pins ${eth100gbIP}/init_clk]
         connect_bd_net ${clk_200_rstn} [get_bd_pins ${axis_clock_converter_0}/m_axis_aresetn] [get_bd_pins ${axis_clock_converter_1}/s_axis_aresetn] [get_bd_pins ${eth_decoder_rs}/aresetn] [get_bd_pins ${eth_encoder_rs}/aresetn]
         connect_bd_net ${clk_200} [get_bd_pins ${axis_clock_converter_0}/m_axis_aclk] [get_bd_pins ${axis_clock_converter_1}/s_axis_aclk] [get_bd_pins ${eth_decoder_rs}/aclk] [get_bd_pins ${eth_encoder_rs}/aclk]
@@ -282,7 +282,7 @@ namespace eval ethSubsys {
         connect_bd_net [get_bd_pins ${xlconstant_0}/dout] [get_bd_pins ${eth100gbIP}/drp_clk]
 
         # Create address segments
-        assign_bd_address -offset 0x00000000 -range 0x00004000 -target_address_space [get_bd_addr_spaces S_AXI] [get_bd_addr_segs ${eth_100G_controller_0}/s_axi/reg0] -force
+        assign_bd_address -offset 0x00000000 -range 0x00004000 -target_address_space [get_bd_addr_spaces S_AXI] [get_bd_addr_segs ${eth100GbCtrlIP}/s_axi/reg0] -force
         assign_bd_address -offset 0x00004000 -range 0x00004000 -target_address_space [get_bd_addr_spaces S_AXI] [get_bd_addr_segs ${eth_100G_rx_wrapper_0}/s_axi/reg0] -force
 
         AIT::board::configure_ethernet_subsystem
