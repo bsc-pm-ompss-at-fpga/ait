@@ -3,7 +3,7 @@
 create_pblock eth_subsys
 resize_pblock [get_pblocks eth_subsys] -add {SLR2}
 add_cells_to_pblock [get_pblocks eth_subsys] [get_cells */ethernet_subsystem/eth_100G_ctrl]
-add_cells_to_pblock [get_pblocks eth_subsys] [get_cells */ethernet_subsystem/eth_100G_rx_wrapper_0]
+add_cells_to_pblock [get_pblocks eth_subsys] [get_cells */ethernet_subsystem/eth_packet_filter]
 add_cells_to_pblock [get_pblocks slr0_pblock] [get_cells -hierarchical -regexp .*/eth_encoder_rs/.*slr_master]
 add_cells_to_pblock [get_pblocks slr0_pblock] [get_cells -hierarchical -regexp .*/eth_decoder_rs/.*slr_slave]
 add_cells_to_pblock [get_pblocks slr1_pblock] [get_cells -hierarchical -regexp .*/eth_encoder_rs/.*slr_slave]

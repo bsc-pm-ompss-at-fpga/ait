@@ -184,12 +184,12 @@ namespace eval ethSubsys {
             CONFIG.MAX_CLUSTER_SIZE {96}
         ] ${eth100GbCtrlIP}
 
-        # Create instance: eth_100G_rx_wrapper_0, and set properties
-        set eth_100G_rx_wrapper_0 [ create_bd_cell -type ip -vlnv bsc:ompif:eth_100G_rx_wrapper eth_100G_rx_wrapper_0 ]
+        # Create instance: eth_packet_filter, and set properties
+        variable ethPacketFilterIP [create_bd_cell -type ip -vlnv bsc:ompif:eth_packet_filter eth_packet_filter]
         set_property -dict [list \
             CONFIG.FRAME_QUEUE_LEN {512} \
             CONFIG.MAX_CLUSTER_SIZE {96}
-        ] ${eth_100G_rx_wrapper_0}
+        ] ${ethPacketFilterIP}
 
         # Create instance: eth_decoder_rs, and set properties
         set eth_decoder_rs [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_register_slice eth_decoder_rs ]
@@ -220,17 +220,17 @@ namespace eval ethSubsys {
         connect_bd_intf_net [get_bd_intf_pins ${axi_clock_converter_0}/M_AXI] [get_bd_intf_pins ${axi_crossbar_1}/S00_AXI]
         connect_bd_intf_net ${S_AXI} [get_bd_intf_pins ${axi_clock_converter_0}/S_AXI]
         connect_bd_intf_net [get_bd_intf_pins ${axi_crossbar_1}/M00_AXI] [get_bd_intf_pins ${eth100GbCtrlIP}/s_axi]
-        connect_bd_intf_net [get_bd_intf_pins ${axi_crossbar_1}/M01_AXI] [get_bd_intf_pins ${eth_100G_rx_wrapper_0}/s_axi]
+        connect_bd_intf_net [get_bd_intf_pins ${axi_crossbar_1}/M01_AXI] [get_bd_intf_pins ${ethPacketFilterIP}/s_axi]
         connect_bd_intf_net [get_bd_intf_pins ${axis_clock_converter_0}/M_AXIS] [get_bd_intf_pins ${eth_decoder_rs}/S_AXIS]
         connect_bd_intf_net [get_bd_intf_pins ${axis_clock_converter_1}/M_AXIS] [get_bd_intf_pins ${eth100GbCtrlIP}/si]
-        connect_bd_intf_net [get_bd_intf_pins ${axis_rx_regslice}/M_AXIS] [get_bd_intf_pins ${eth_100G_rx_wrapper_0}/rx]
+        connect_bd_intf_net [get_bd_intf_pins ${axis_rx_regslice}/M_AXIS] [get_bd_intf_pins ${ethPacketFilterIP}/rx]
         connect_bd_intf_net ${msg_rx} [get_bd_intf_pins ${eth_decoder_rs}/M_AXIS]
         connect_bd_intf_net [get_bd_intf_pins ${axis_clock_converter_1}/S_AXIS] [get_bd_intf_pins ${eth_encoder_rs}/M_AXIS]
         connect_bd_intf_net [get_bd_intf_pins ${eth100gbIP}/axis_tx] [get_bd_intf_pins ${axis_tx_regslice}/M_AXIS]
         connect_bd_intf_net [get_bd_intf_pins ${eth100gbIP}/axis_rx] [get_bd_intf_pins ${axis_rx_regslice}/S_AXIS]
         connect_bd_intf_net ${QSFP_X4} [get_bd_intf_pins ${eth100gbIP}/gt_serial_port]
         connect_bd_intf_net [get_bd_intf_pins ${eth100GbCtrlIP}/eth_tx] [get_bd_intf_pins ${axis_tx_regslice}/S_AXIS]
-        connect_bd_intf_net [get_bd_intf_pins ${axis_clock_converter_0}/S_AXIS] [get_bd_intf_pins ${eth_100G_rx_wrapper_0}/so]
+        connect_bd_intf_net [get_bd_intf_pins ${axis_clock_converter_0}/S_AXIS] [get_bd_intf_pins ${ethPacketFilterIP}/so]
         connect_bd_intf_net ${QSFP_CLK} [get_bd_intf_pins ${eth100gbIP}/gt_ref_clk]
 
         # Create port connections
@@ -238,7 +238,7 @@ namespace eval ethSubsys {
         connect_bd_net ${clk_100_rstn} [get_bd_pins ${axi_clock_converter_0}/s_axi_aresetn]
         connect_bd_net [get_bd_pins ${const_gndx56}/dout] [get_bd_pins ${eth100gbIP}/tx_preamblein]
         connect_bd_net [get_bd_pins ${eth100gbIP}/gt_powergoodout] [get_bd_pins ${eth100GbCtrlIP}/gt_powergoodout]
-        connect_bd_net [get_bd_pins ${eth100gbIP}/gt_txusrclk2] [get_bd_pins ${axis_tx_regslice}/aclk] [get_bd_pins ${axi_clock_converter_0}/m_axi_aclk] [get_bd_pins ${axi_crossbar_1}/aclk] [get_bd_pins ${axis_clock_converter_0}/s_axis_aclk] [get_bd_pins ${axis_clock_converter_1}/m_axis_aclk] [get_bd_pins ${eth100gbIP}/rx_clk] [get_bd_pins eth_reset_logic/gt_txusrclk2] [get_bd_pins ${eth_100G_rx_wrapper_0}/clk] [get_bd_pins ${eth100GbCtrlIP}/clk] [get_bd_pins ${axis_rx_regslice}/aclk]
+        connect_bd_net [get_bd_pins ${eth100gbIP}/gt_txusrclk2] [get_bd_pins ${axis_tx_regslice}/aclk] [get_bd_pins ${axi_clock_converter_0}/m_axi_aclk] [get_bd_pins ${axi_crossbar_1}/aclk] [get_bd_pins ${axis_clock_converter_0}/s_axis_aclk] [get_bd_pins ${axis_clock_converter_1}/m_axis_aclk] [get_bd_pins ${eth100gbIP}/rx_clk] [get_bd_pins eth_reset_logic/gt_txusrclk2] [get_bd_pins ${ethPacketFilterIP}/clk] [get_bd_pins ${eth100GbCtrlIP}/clk] [get_bd_pins ${axis_rx_regslice}/aclk]
         connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_aligned] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_aligned]
         connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_aligned_err] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_aligned_err]
         connect_bd_net [get_bd_pins ${eth100gbIP}/stat_rx_bad_code] [get_bd_pins ${eth100GbCtrlIP}/stat_rx_bad_code]
@@ -271,9 +271,9 @@ namespace eval ethSubsys {
         connect_bd_net [get_bd_pins ${eth100GbCtrlIP}/ctl_rx_enable] [get_bd_pins ${eth100gbIP}/ctl_rx_enable]
         connect_bd_net [get_bd_pins ${eth100GbCtrlIP}/ctl_tx_enable] [get_bd_pins ${eth100gbIP}/ctl_tx_enable]
         connect_bd_net [get_bd_pins ${eth100GbCtrlIP}/ctl_tx_send_rfi] [get_bd_pins ${eth100gbIP}/ctl_tx_send_rfi]
-        connect_bd_net [get_bd_pins ${eth100GbCtrlIP}/mac_addr] [get_bd_pins ${eth_100G_rx_wrapper_0}/mac_addr]
+        connect_bd_net [get_bd_pins ${eth100GbCtrlIP}/mac_addr] [get_bd_pins ${ethPacketFilterIP}/mac_addr]
         connect_bd_net ${eth_cntrl_rst} [get_bd_pins eth_reset_logic/eth_cntrl_rst]
-        connect_bd_net [get_bd_pins eth_reset_logic/eth_subsys_rstn] [get_bd_pins ${eth100GbCtrlIP}/rstn] [get_bd_pins ${axi_clock_converter_0}/m_axi_aresetn] [get_bd_pins ${axi_crossbar_1}/aresetn] [get_bd_pins ${axis_clock_converter_1}/m_axis_aresetn] [get_bd_pins ${axis_tx_regslice}/aresetn] [get_bd_pins ${axis_rx_regslice}/aresetn] [get_bd_pins ${eth_100G_rx_wrapper_0}/rstn] [get_bd_pins ${axis_clock_converter_0}/s_axis_aresetn]
+        connect_bd_net [get_bd_pins eth_reset_logic/eth_subsys_rstn] [get_bd_pins ${eth100GbCtrlIP}/rstn] [get_bd_pins ${axi_clock_converter_0}/m_axi_aresetn] [get_bd_pins ${axi_crossbar_1}/aresetn] [get_bd_pins ${axis_clock_converter_1}/m_axis_aresetn] [get_bd_pins ${axis_tx_regslice}/aresetn] [get_bd_pins ${axis_rx_regslice}/aresetn] [get_bd_pins ${ethPacketFilterIP}/rstn] [get_bd_pins ${axis_clock_converter_0}/s_axis_aresetn]
         connect_bd_net ${init_clk} [get_bd_pins ${eth100gbIP}/init_clk]
         connect_bd_net ${clk_200_rstn} [get_bd_pins ${axis_clock_converter_0}/m_axis_aresetn] [get_bd_pins ${axis_clock_converter_1}/s_axis_aresetn] [get_bd_pins ${eth_decoder_rs}/aresetn] [get_bd_pins ${eth_encoder_rs}/aresetn]
         connect_bd_net ${clk_200} [get_bd_pins ${axis_clock_converter_0}/m_axis_aclk] [get_bd_pins ${axis_clock_converter_1}/s_axis_aclk] [get_bd_pins ${eth_decoder_rs}/aclk] [get_bd_pins ${eth_encoder_rs}/aclk]
@@ -283,7 +283,7 @@ namespace eval ethSubsys {
 
         # Create address segments
         assign_bd_address -offset 0x00000000 -range 0x00004000 -target_address_space [get_bd_addr_spaces S_AXI] [get_bd_addr_segs ${eth100GbCtrlIP}/s_axi/reg0] -force
-        assign_bd_address -offset 0x00004000 -range 0x00004000 -target_address_space [get_bd_addr_spaces S_AXI] [get_bd_addr_segs ${eth_100G_rx_wrapper_0}/s_axi/reg0] -force
+        assign_bd_address -offset 0x00004000 -range 0x00004000 -target_address_space [get_bd_addr_spaces S_AXI] [get_bd_addr_segs ${ethPacketFilterIP}/s_axi/reg0] -force
 
         AIT::board::configure_ethernet_subsystem
 

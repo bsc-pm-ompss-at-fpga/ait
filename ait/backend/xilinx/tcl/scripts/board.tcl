@@ -99,7 +99,7 @@ namespace eval board {
                     # Some addresses are accessible thorugh jtag and qdma
                     # The jtag master doesn't have access to the bitinfo, so all addresses must be hardcoded
                     assign_bd_address [get_bd_addr_segs ${AIT::templates::ethSubsys::container}/${AIT::templates::ethSubsys::eth100GbCtrlIP}/s_axi/reg0] -range 16384 -offset 0x100000
-                    assign_bd_address [get_bd_addr_segs ${AIT::templates::ethSubsys::container}/eth_100G_rx_wrapper_0/s_axi/reg0] -range 16384 -offset 0x104000
+                    assign_bd_address [get_bd_addr_segs ${AIT::templates::ethSubsys::container}/${AIT::templates::ethSubsys::ethPacketFilterIP}/s_axi/reg0] -range 16384 -offset 0x104000
                     assign_bd_address [get_bd_addr_segs ${AIT::templates::OMPIF::messageSenderIP}/cntrl/reg0] -range 16384 -offset 0x108000
                     assign_bd_address [get_bd_addr_segs ${AIT::templates::OMPIF::messageReceiverIP}/cntrl/Reg] -range 16384 -offset 0x114000
                     assign_bd_address [get_bd_addr_segs ${AIT::templates::ethSubsys::jtagGpioIP}/S_AXI/Reg] -range 4096 -offset 0x10C000
